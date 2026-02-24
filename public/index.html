@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlgoForge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"
+    id="hljs-theme" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">algo<span>forge</span></div>
+
+    <div class="header-controls">
+      <select id="sel-difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium" selected>Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <select id="sel-topic">
+        <option value="arrays">Arrays</option>
+        <option value="strings">Strings</option>
+        <option value="linked lists">Linked Lists</option>
+        <option value="trees">Trees</option>
+        <option value="graphs">Graphs</option>
+        <option value="dynamic programming">Dynamic Programming</option>
+        <option value="hash maps">Hash Maps</option>
+        <option value="stacks and queues">Stacks & Queues</option>
+        <option value="sorting and searching">Sorting & Searching</option>
+        <option value="recursion">Recursion</option>
+        <option value="two pointers">Two Pointers</option>
+        <option value="sliding window">Sliding Window</option>
+      </select>
+      <select id="sel-language">
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+      </select>
+      <button class="btn btn-primary" id="btn-generate">⚡ Generate Problem</button>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="theme-toggle" id="btn-theme" title="Toggle light/dark">🌙</button>
+      <button class="theme-toggle" id="btn-settings" title="Settings">⚙️</button>
+      <button class="timer-btn" id="btn-timer" title="Stopwatch / Timer">
+        <span class="t-icon">⏱</span>
+        <span id="timer-display-header">00:00</span>
+      </button>
+      <button class="btn btn-ghost" id="btn-reset">↺ Reset</button>
+      <button class="btn btn-run" id="btn-run">▶ Run</button>
+    </div>
+  </header>
+
+  <!-- ── SETTINGS DROPDOWN ────────────────────────────────────────── -->
+  <div class="settings-dropdown" id="settings-dropdown">
+    <div class="settings-group">
+      <div class="settings-label">UI Font Size</div>
+      <div class="settings-control">
+        <input type="range" id="range-ui-font" min="12" max="18" step="1" value="14" />
+        <span class="settings-value" id="val-ui-font">14px</span>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-label">Editor Font Size</div>
+      <div class="settings-control">
+        <input type="range" id="range-editor-font" min="12" max="24" step="1" value="14" />
+        <span class="settings-value" id="val-editor-font">14px</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TIMER DROPDOWN ──────────────────────────────────────────── -->
+  <div class="timer-dropdown" id="timer-dropdown">
+    <div class="timer-modes">
+      <div class="mode-card active" data-mode="stopwatch">
+        <span class="mc-icon">⏱</span>
+        <span class="mc-label">Stopwatch</span>
+      </div>
+      <div class="mode-card" data-mode="countdown">
+        <span class="mc-icon">⏳</span>
+        <span class="mc-label">Timer</span>
+      </div>
+    </div>
+    <div class="timer-display">
+      <div class="td-time" id="td-time">00:00</div>
+    </div>
+    <div class="timer-presets" id="timer-presets" style="display:none">
+      <span class="preset-chip" data-secs="300">5 min</span>
+      <span class="preset-chip selected" data-secs="900">15 min</span>
+      <span class="preset-chip" data-secs="1800">30 min</span>
+      <span class="preset-chip" data-secs="2700">45 min</span>
+      <span class="preset-chip" data-secs="3600">60 min</span>
+    </div>
+    <div class="timer-controls">
+      <button class="tc-btn start" id="tc-start">▶ Start</button>
+      <button class="tc-btn reset" id="tc-reset">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="workspace" id="workspace">
+
+    <!-- PROBLEM PANEL -->
+    <div class="panel" id="panel-problem" style="border-right: 1px solid var(--border)">
+      <div class="panel-header">
+        <span class="panel-title">Problem</span>
+        <div class="panel-actions">
+          <button class="btn btn-ghost" id="btn-hint" style="font-size:12px;height:28px;padding:0 10px">💡 Hint</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="empty-state" id="empty-problem">
+          <div class="icon">⚡</div>
+          <p>Generate a problem to get started. Pick your difficulty and topic above.</p>
+        </div>
+        <div class="generating-overlay" id="gen-overlay">
+          <div class="gen-spinner"></div>
+          <p>Generating problem…</p>
+        </div>
+        <div id="problem-content" style="display:none">
+          <div id="problem-title"></div>
+          <div id="problem-badges"></div>
+          <div id="problem-desc"></div>
+          <div class="section-label">Examples</div>
+          <div id="problem-examples"></div>
+          <div class="section-label" style="margin-top:16px">Constraints</div>
+          <ul class="constraints-list" id="problem-constraints"></ul>
+          <div class="verdict-row" id="verdict-row" style="display:none">
+            <button class="btn-solved" id="btn-mark-solved">✓ Solved</button>
+            <button class="btn-failed" id="btn-mark-failed">✗ Failed</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="resizer" id="resizer-1"></div>
+
+    <!-- EDITOR PANEL -->
+    <div class="panel" id="panel-editor" style="border-right: 1px solid var(--border)">
+      <div class="panel-header">
+        <span class="panel-title">Editor</span>
+        <span id="lang-badge"
+          style="font-size:11px;color:var(--accent2);font-family:'Space Mono',monospace">javascript</span>
+      </div>
+      <div id="monaco-container"></div>
+      <div class="output-area">
+        <div class="output-header">
+          <div class="status-dot" id="status-dot"></div>
+          <span class="output-label">Output</span>
+          <div class="spinner" id="run-spinner" style="display:none;margin-left:auto"></div>
+        </div>
+        <div id="output-content">// Run your code to see output here</div>
+      </div>
+    </div>
+
+    <div class="resizer" id="resizer-2"></div>
+
+    <!-- AI PANEL -->
+    <div class="panel" id="panel-ai">
+      <div class="ai-tabs">
+        <button class="tab-btn active" data-tab="feedback">Feedback</button>
+        <button class="tab-btn" data-tab="explain">Explain</button>
+        <button class="tab-btn" data-tab="progress">Progress</button>
+        <button class="tab-btn" data-tab="history">History</button>
+      </div>
+
+      <!-- Feedback Tab -->
+      <div class="tab-content active" id="tab-feedback">
+        <div class="ai-body" id="feedback-body">
+          <div class="empty-state">
+            <div class="icon">🤖</div>
+            <p>Run your code and click "Get Feedback" to get an AI review of your solution.</p>
+          </div>
+        </div>
+        <div class="ai-footer">
+          <button class="btn btn-primary" id="btn-feedback" style="flex:1;font-size:13px">Get Feedback</button>
+          <div class="spinner" id="feedback-spinner" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Explain Tab -->
+      <div class="tab-content" id="tab-explain">
+        <div class="ai-body" id="explain-body">
+          <div class="empty-state">
+            <div class="icon">📖</div>
+            <p>Ask me to explain any concept — algorithms, data structures, time complexity, anything.</p>
+          </div>
+        </div>
+        <div class="explain-input-row">
+          <input type="text" id="explain-input" placeholder="e.g. binary search, BFS, memoization…" />
+          <button class="btn btn-primary" id="btn-explain" style="padding:0 14px">Ask</button>
+          <div class="spinner" id="explain-spinner" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- History Tab -->
+      <div class="tab-content" id="tab-history">
+        <div class="history-body">
+          <div class="empty-state" id="history-empty">
+            <div class="icon">📜</div>
+            <p>No problems in your history yet. Generate one to start tracking!</p>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+        <div class="ai-footer">
+          <button class="btn btn-ghost" id="btn-clear-history" style="flex:1;font-size:12px">🗑 Clear History</button>
+        </div>
+      </div>
+
+      <!-- Progress Tab -->
+      <div class="tab-content" id="tab-progress">
+        <div class="progress-body">
+          <div class="progress-empty" id="progress-empty">
+            <div class="icon">📊</div>
+            <p>Solve or attempt problems to start tracking your progress.</p>
+          </div>
+          <div id="progress-content" style="display:none;flex-direction:column;gap:16px">
+
+            <div>
+              <div class="prog-section-title">Overview</div>
+              <div class="stat-grid">
+                <div class="stat-card solved">
+                  <div class="stat-num" id="prog-solved">0</div>
+                  <div class="stat-label">Solved</div>
+                </div>
+                <div class="stat-card failed">
+                  <div class="stat-num" id="prog-failed">0</div>
+                  <div class="stat-label">Failed</div>
+                </div>
+                <div class="stat-card streak">
+                  <div class="stat-num" id="prog-streak">0</div>
+                  <div class="stat-label">Streak</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="prog-section-title">By Difficulty</div>
+              <div class="diff-bars">
+                <div class="diff-row">
+                  <span class="diff-row-label" style="color:var(--easy)">Easy</span>
+                  <div class="diff-bar-track">
+                    <div class="diff-bar-fill easy" id="bar-easy"></div>
+                  </div>
+                  <span class="diff-row-count" id="cnt-easy">0</span>
+                </div>
+                <div class="diff-row">
+                  <span class="diff-row-label" style="color:var(--medium)">Medium</span>
+                  <div class="diff-bar-track">
+                    <div class="diff-bar-fill medium" id="bar-medium"></div>
+                  </div>
+                  <span class="diff-row-count" id="cnt-medium">0</span>
+                </div>
+                <div class="diff-row">
+                  <span class="diff-row-label" style="color:var(--red)">Hard</span>
+                  <div class="diff-bar-track">
+                    <div class="diff-bar-fill hard" id="bar-hard"></div>
+                  </div>
+                  <span class="diff-row-count" id="cnt-hard">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="prog-section-title">Topics Practiced</div>
+              <div class="topic-list" id="topic-list"></div>
+            </div>
+
+            <div id="weak-section" style="display:none">
+              <div class="prog-section-title">Concepts to Improve</div>
+              <div class="weak-list" id="weak-list"></div>
+            </div>
+
+            <div>
+              <div class="prog-section-title">Recent Sessions</div>
+              <div class="session-list" id="session-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="progress-footer">
+          <button class="btn btn-ghost" id="btn-clear-progress" style="font-size:12px;flex:1">🗑 Clear</button>
+          <button class="btn btn-primary" id="btn-ai-analysis" style="font-size:12px;flex:1.6">🤖 AI Analysis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>var require = { paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' } };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.nls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.js"></script>
+
+  <script src="main.js"></script>
+</body>
+
+</html>

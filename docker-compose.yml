@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    volumes:
+      # Persist nothing sensitive — just a temp exec scratch dir
+      - /tmp/algo_exec:/tmp/algo_exec
